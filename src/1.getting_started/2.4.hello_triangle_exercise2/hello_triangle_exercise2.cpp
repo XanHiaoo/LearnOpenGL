@@ -109,6 +109,13 @@ int main()
         0.9f, -0.5f, 0.0f,  // right
         0.45f, 0.5f, 0.0f   // top 
     };
+
+	/*OpenGL 允许一次生成多个对象，也就是：
+	创建多个 VAO。
+	创建多个 VBO。
+	用途：
+	渲染多个模型。
+	不同 VAO / VBO 对应不同几何数据。*/
     unsigned int VBOs[2], VAOs[2];
     glGenVertexArrays(2, VAOs); // we can also generate multiple VAOs or buffers at the same time
     glGenBuffers(2, VBOs);

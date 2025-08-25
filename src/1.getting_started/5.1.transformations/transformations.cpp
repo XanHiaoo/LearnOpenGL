@@ -167,10 +167,24 @@ int main()
         glBindTexture(GL_TEXTURE_2D, texture2);
 
         // create transformations
-        glm::mat4 transform = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
-        transform = glm::translate(transform, glm::vec3(0.5f, -0.5f, 0.0f));
-        transform = glm::rotate(transform, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
+		glm::mat4 transform = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
 
+		/*对 transform 矩阵应用平移：
+		x 方向 + 0.5
+		y 方向 - 0.5
+		z 方向 0*/
+		transform = glm::translate(transform, glm::vec3(0.5f, -0.5f, 0.0f));
+
+		/*对 transform 矩阵在 z 轴方向加旋转
+		旋转角度随时间变化 glfwGetTime()，物体会不断转动
+		glm 里的角度单位是弧度
+		*/
+		transform = glm::rotate(transform, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
+		/*tips
+		OpenGL（列主序，乘法写在左边的先作用）：
+		v1= M3M2M1v
+		M1先作用，M2再作用，M3最后作用。*/
+	
         // get matrix's uniform location and set matrix
         ourShader.use();
         unsigned int transformLoc = glGetUniformLocation(ourShader.ID, "transform");
@@ -180,6 +194,27 @@ int main()
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+
+		//画出第二只一直缩放的箱子
+		float s = sin((float)glfwGetTime()) * 0.5f + 1.0f;  // 缩放范围 0.5~1.5
+		transform = glm::mat4(
+			s, 0.0f, 0.0f, 0.0f,
+			0.0f, s, 0.0f, 0.0f,
+			0.0f, 0.0f, s, 0.0f,
+			0.0f, 0.0f, 0.0f, 1.0f
+		);
+		//GLM 是列主序，但构造函数是按「列顺序写数据」：
+		//glm::mat4(
+		//	s, 0, 0, 0,   // 第一列
+		//	0, s, 0, 0,   // 第二列
+		//	0, 0, s, 0,   // 第三列
+		//	0, 0, 0, 1    // 第四列
+		//);
+		//transform = glm::rotate(transform, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
+		transformLoc = glGetUniformLocation(ourShader.ID, "transform");
+		glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
+
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
         glfwSwapBuffers(window);

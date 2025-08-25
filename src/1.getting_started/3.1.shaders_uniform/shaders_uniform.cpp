@@ -150,7 +150,9 @@ int main()
         float greenValue = static_cast<float>(sin(timeValue) / 2.0 + 0.5);
         int vertexColorLocation = glGetUniformLocation(shaderProgram, "ourColor");
         glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
-
+		/*获取 uniform 变量的位置
+		找到 shader 中名为 ourColor 的 uniform 在 GPU 中的位置。
+		返回的位置是后面修改这个变量值的标识。*/
         // render the triangle
         glDrawArrays(GL_TRIANGLES, 0, 3);
 
